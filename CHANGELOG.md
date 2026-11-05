@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.2
+
+- **Update checks in addon managers:** the addon now carries its CurseForge project ID, so addon managers that read it can match it to CurseForge and tell you when an update is out.
+
 ## 4.2.1
 
 - **Fixed: Find a Crafter listed crafters you can't send to.** Personal orders only reach your realm and the realms connected to it, so picking a crafter from anywhere else gave "character not found". Find a Crafter now only lists crafters, and your own characters, that an order can reach.
