@@ -6,6 +6,8 @@ Turn on **Watch chat for crafting requests** in the options, or open `/tc desk` 
 
 When someone in Trade, Services or a whisper asks for something one of your characters can craft, an alert shows who, what, which of your characters makes it, the quality you can reach, the material cost (with Auction Coach), your history with them and how often it was asked today.
 
+Only people who can actually send you an order count: your realm, the realms connected to it, and your guild (guild orders work across realms). Players from other realms in shared city channels are left out, since their orders can't reach you.
+
 ![A crafting request alert](https://ctrlshiftzed.com/assets/img/shots/tc-desk-alert.webp)
 *A crafting request alert*
 

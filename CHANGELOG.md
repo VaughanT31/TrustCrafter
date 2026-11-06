@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.2.3
+
+- **Crafter Desk: only customers who can actually send you an order.** Shared city channels show players from other realms, but crafting orders only reach your realm and the realms connected to it (guild orders work across realms). The desk alerted you to requests from anyone, so you could greet a customer who then couldn't send the order. It now only picks up requests from your realm, its connected realms and your guild, and clears the open requests it kept from other realms.
+
 ## 4.2.2
 
 - **Update checks in addon managers:** the addon now carries its CurseForge project ID, so addon managers that read it can match it to CurseForge and tell you when an update is out.

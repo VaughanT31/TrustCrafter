@@ -16,6 +16,11 @@
 -- quality is picked first, then the one you're playing, then the most
 -- skill ("include my other characters" can turn alts off).
 --
+-- Only people an order can come from count (4.2.3): your realm and the
+-- realms connected to it, or your guild (guild orders work across realms).
+-- Players from other realms show up in shared city channels, but they can't
+-- send you a public or personal order, so they're left out.
+--
 -- Each match becomes a request; the same person asking for the same thing
 -- again within REPEAT_WINDOW counts on the same request. Nothing is ever
 -- sent from here: replies are one click each (Data/Replies.lua).
@@ -58,6 +63,20 @@ local lastSeen = {}                -- "Name-Realm" -> { t, text, guid, channel }
 local nextID = 0
 
 local function Settings() return ns.db and ns.db.settings or {} end
+
+-- Whether a "Name-Realm" is in your guild; "can't tell" counts as no.
+local function InGuild(fullName)
+    if not (IsInGuild and IsInGuild()) or not (C_GuildInfo and C_GuildInfo.MemberExistsByName) then return false end
+    local ok, exists = pcall(C_GuildInfo.MemberExistsByName, fullName)
+    if ok and exists then return true end
+    ok, exists = pcall(C_GuildInfo.MemberExistsByName, Util.ShortName(fullName))
+    return ok and exists == true
+end
+
+-- Whether a customer can send you an order: same or connected realm, or guild.
+function Watch.CanOrder(customer)
+    return Util.SameRealmGroup(customer) or InGuild(customer)
+end
 
 -- "a, b c, d" -> { "a", "b c", "d" }, lower case.
 function Watch.WordList(text)
@@ -445,6 +464,18 @@ function Watch:Requests()
         end
         realm.requestsV41 = true
     end
+    if not realm.requestsV423 then
+        -- Before 4.2.3 requests from realms that can't send you an order
+        -- were kept too; the open ones go (taken and filled ones stay).
+        for i = #realm.requests, 1, -1 do
+            local r = realm.requests[i]
+            if (r.status == "new" or r.status == "greeted" or r.status == "dismissed")
+                and r.customer and not Watch.CanOrder(r.customer) then
+                table.remove(realm.requests, i)
+            end
+        end
+        realm.requestsV423 = true
+    end
     return realm.requests
 end
 
@@ -498,6 +529,7 @@ function Watch:Consider(text, sender, guid, channel, now)
     local realm = ns:RealmData()
     if realm.characters[customer] then return nil, "mine" end
     if realm.ignored and realm.ignored[customer] then return nil, "ignored" end
+    if not Watch.CanOrder(customer) then return nil, "otherrealm" end
 
     local plain = Watch.Plain(text)
     local ok, why, word = Watch.Classify(plain, Watch.WordList(Settings().deskWords or Watch.DEFAULT_WORDS),
