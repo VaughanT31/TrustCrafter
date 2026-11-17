@@ -223,8 +223,10 @@ ns.Comm:On("fc", function(p, sender, channel)
         local c = found[i]
         chars[i] = { n = c.name, s = c.skill, m = c.max }
     end
-    local reply = { id = p.id, r = p.r, c = chars, b = Settings().busy == true or nil,
-        t = Finder.CleanNote(Settings().crafterNote) }
+    local status = Finder.MyStatus()
+    -- b stays true for both, so copies before 4.3 still show "Busy" for Away.
+    local reply = { id = p.id, r = p.r, c = chars, b = status ~= "available" or nil,
+        s = status == "away" and "a" or nil, t = Finder.CleanNote(Settings().crafterNote) }
     C_Timer.After(math.random() * ANSWER_DELAY, function()
         ns.Comm:Send("fca", reply, "WHISPER", sender)
     end)
@@ -262,7 +264,9 @@ ns.Comm:On("fca", function(p, sender, channel)
         end
     end
     if #chars == 0 then return end
-    current.results[sender] = { at = Util.Now(), chars = chars, busy = p.b == true, note = Finder.CleanNote(p.t) }
+    local away = p.s == "a"
+    current.results[sender] = { at = Util.Now(), chars = chars, busy = p.b == true and not away, away = away,
+        note = Finder.CleanNote(p.t) }
     ns.Events:Fire("TC_FINDER_CHANGED")
 end)
 
@@ -294,7 +298,7 @@ function Finder:Rows()
             if Util.SameRealmGroup(c.name) then
                 rows[#rows + 1] = {
                     name = c.name, via = not c.online and sender or nil, skill = c.skill, max = c.max,
-                    online = c.online, busy = result.busy, note = result.note,
+                    online = c.online, busy = result.busy, away = result.away, note = result.note,
                 }
             end
         end
@@ -309,7 +313,9 @@ function Finder:Rows()
         if a.mine ~= b.mine then return b.mine == true end
         if a.rank ~= b.rank then return a.rank > b.rank end
         if a.online ~= b.online then return a.online == true end
-        if (a.busy == true) ~= (b.busy == true) then return not a.busy end
+        local sa = a.away and 2 or a.busy and 1 or 0
+        local sb = b.away and 2 or b.busy and 1 or 0
+        if sa ~= sb then return sa < sb end
         if (a.skill or 0) ~= (b.skill or 0) then return (a.skill or 0) > (b.skill or 0) end
         return a.name < b.name
     end)
@@ -337,7 +343,24 @@ end
 ns.Events:On("TRADE_SKILL_SHOW", ScanLater)
 ns.Events:On("TRADE_SKILL_LIST_UPDATE", ScanLater)
 
--- /tc note <text>, /tc busy
+-- Your status for Find a Crafter: "available", "busy" or "away". Away wins:
+-- set by hand, or the game's AFK flag with "Away when AFK" on.
+function Finder.MyStatus()
+    local s = ns.db and ns.db.settings or {}
+    if s.away then return "away" end
+    if s.autoAway ~= false and UnitIsAFK and UnitIsAFK("player") then return "away" end
+    if s.busy then return "busy" end
+    return "available"
+end
+
+-- Sets one status by hand. Busy and Away are never both on.
+function Finder.SetStatus(status)
+    local s = ns.db.settings
+    s.busy, s.away = status == "busy", status == "away"
+    ns.Events:Fire("TC_SETTINGS_CHANGED")
+end
+
+-- /tc note <text>, /tc busy, /tc away, /tc available
 local L = ns.L
 ns:RegisterCommand("note", function(args)
     Finder:SetNote(args)
@@ -345,7 +368,16 @@ ns:RegisterCommand("note", function(args)
     Util.Print(note ~= "" and L.NOTE_SET:format(note) or L.NOTE_CLEARED)
 end, L.HELP_NOTE)
 ns:RegisterCommand("busy", function()
-    ns.db.settings.busy = not ns.db.settings.busy
-    Util.Print(ns.db.settings.busy and L.BUSY_ON or L.BUSY_OFF)
-    ns.Events:Fire("TC_SETTINGS_CHANGED")
+    local on = not ns.db.settings.busy
+    Finder.SetStatus(on and "busy" or "available")
+    Util.Print(on and L.BUSY_ON or L.BUSY_OFF)
 end, L.HELP_BUSY)
+ns:RegisterCommand("away", function()
+    local on = not ns.db.settings.away
+    Finder.SetStatus(on and "away" or "available")
+    Util.Print(on and L.AWAY_ON or L.AWAY_OFF)
+end, L.HELP_AWAY)
+ns:RegisterCommand("available", function()
+    Finder.SetStatus("available")
+    Util.Print(L.AVAILABLE_ON)
+end, L.HELP_AVAILABLE)

@@ -10,7 +10,7 @@ Only crafters your order can reach are listed: characters on your realm or a rea
 
 ### Results
 
-Sorted by trust: your own good orders first, then good guild reviews, then good realm reviews, then crafters who are online and not busy. Your own characters come last.
+Sorted by trust: your own good orders first, then good guild reviews, then good realm reviews, then crafters who are online, then available before busy before away. Your own characters come last.
 
 - **Use** puts the name in the order's recipient box.
 - **Whisper** opens a whisper.
@@ -20,7 +20,7 @@ Sorted by trust: your own good orders first, then good guild reviews, then good 
 
 - Open each profession once per character, so its recipes are known.
 - **Include my other characters** lists your alts too. **Let customers find me** can be turned off to search without being listed.
-- `/tc busy` marks you busy. `/tc note Free with your mats` adds a short note customers see.
+- `/tc busy` marks you busy, and `/tc away` marks you away: still listed, but after available and busy crafters. With **Away when AFK** on (the default), the game's AFK flag counts as away by itself. `/tc available` clears both. `/tc note Free with your mats` adds a short note customers see.
 
 ---
 

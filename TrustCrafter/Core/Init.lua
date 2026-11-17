@@ -55,6 +55,10 @@ local DEFAULTS = {
         discoverable = true,
         finderAlts = true,
         busy = false,
+        -- 4.3: Away (listed, but not around to craft). autoAway counts the
+        -- game's own AFK flag as Away. Away wins over Busy.
+        away = false,
+        autoAway = true,
         crafterNote = "",
         finderTipShown = false,
         confirm = true,

@@ -67,7 +67,11 @@ end
 
 local function NoteText(row)
     local parts = {}
-    if row.busy then parts[#parts + 1] = AMBER .. L.FINDER_BUSY .. "|r" end
+    if row.away then
+        parts[#parts + 1] = GREY .. L.FINDER_AWAY .. "|r"
+    elseif row.busy then
+        parts[#parts + 1] = AMBER .. L.FINDER_BUSY .. "|r"
+    end
     if row.note then parts[#parts + 1] = row.note end
     return table.concat(parts, " ")
 end

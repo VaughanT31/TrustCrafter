@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.0
+
+- **Available, Busy or Away:** Find a Crafter now has an Away status as well as Busy. Away keeps you listed, marked away, after the available and busy crafters, so customers know you're not around right now. `/tc away` toggles it, `/tc available` clears Busy and Away, or tick them in the options or the Crafter Desk. Busy and Away are never both on.
+- **Away when AFK:** while the game marks you AFK, Find a Crafter shows you as away, and switches back when you return. On by default, in the options.
+- Crafters on older versions who are away show as Busy until they update.
+
 ## 4.2.3
 
 - **Crafter Desk: only customers who can actually send you an order.** Shared city channels show players from other realms, but crafting orders only reach your realm and the realms connected to it (guild orders work across realms). The desk alerted you to requests from anyone, so you could greet a customer who then couldn't send the order. It now only picks up requests from your realm, its connected realms and your guild, and clears the open requests it kept from other realms.

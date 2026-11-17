@@ -89,6 +89,8 @@ Orders you placed before installing TrustCrafter are added too, for as long as t
 | `/tc ignore Name-Realm` | Ignore a player's realm reviews (`/tc unignore` to undo) |
 | `/tc desk` | The Crafter Desk: requests from chat and its settings (or Shift-click the minimap button) |
 | `/tc busy` | Mark yourself busy (or not) for Find a Crafter and Crafter Desk replies |
+| `/tc away` | Mark yourself away (or not) for Find a Crafter |
+| `/tc available` | Clear busy and away |
 | `/tc note text` | A short note customers see when they find you (empty clears it) |
 | `/tc debug` | Log crafting order events to chat, for bug reports |
 | `/tc help` | List commands |
@@ -108,10 +110,10 @@ Turn on **Share on my realm** in the options and TrustCrafter also asks other Tr
 
 Turn on **Find a Crafter** in the options (or click the **Find a Crafter** button on a personal order, which asks first). The button asks the hidden realm channel and your guild who knows the recipe. Crafters with Find a Crafter on whisper back which of their characters know it, so every answer comes from the crafter themselves.
 
-- Results are sorted by trust: your own good orders first, then good guild reviews, then good realm reviews, then crafters who are online and not busy. Your own characters that know the recipe are listed last.
+- Results are sorted by trust: your own good orders first, then good guild reviews, then good realm reviews, then crafters who are online, then available before busy before away. Your own characters that know the recipe are listed last.
 - **Use** puts the name in the order's recipient box. **Whisper** opens a whisper. Hover a row for the full history; the first few crafters' guild and realm reviews are asked for straight away.
 - As a crafter, open each profession once per character so its learned recipes are known. "Include my other characters" lists your alts too; "Let customers find me" can be turned off to search without being listed.
-- Mark yourself busy with `/tc busy`, and add a short note with `/tc note Free with your mats`.
+- Mark yourself busy with `/tc busy` or away with `/tc away` (the game's AFK flag counts as away too, with "Away when AFK" on), and add a short note with `/tc note Free with your mats`.
 - Searches: at most one per recipe every 30 seconds and 20 an hour. Answers: at most 10 a minute, spread over a couple of seconds. Ignored players' answers are dropped.
 - Uses the same hidden channel as realm sharing, so it takes one chat channel slot. Off by default.
 

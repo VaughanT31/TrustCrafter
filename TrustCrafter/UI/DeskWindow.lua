@@ -312,7 +312,12 @@ local function BuildSettings(page)
     Add("deskWhispers", L.DESK_OPT_WHISPERS, nil, 390, -48)
     Add("deskAlts", L.DESK_OPT_ALTS, L.DESK_OPT_ALTS_TIP, 0, -72)
     Add("deskSound", L.DESK_OPT_SOUND, nil, 260, -72)
-    Add("busy", L.OPT_BUSY, L.OPT_BUSY_TIP, 390, -72)
+    Add("busy", L.OPT_BUSY, L.OPT_BUSY_TIP, 390, -72, function(on)
+        if on then S().away = false end
+    end)
+    Add("away", L.OPT_AWAY, L.OPT_AWAY_TIP, 130, -72, function(on)
+        if on then S().busy = false end
+    end)
 
     Label(page, L.DESK_OPT_TONE, -104)
     page.tones = {}
