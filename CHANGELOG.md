@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.3.1
+
+- **Ready for 12.1.7:** marked as up to date for patch 12.1.7, so it loads without the out of date warning when the patch goes live.
+
 ## 4.3.0
 
 - **Available, Busy or Away:** Find a Crafter now has an Away status as well as Busy. Away keeps you listed, marked away, after the available and busy crafters, so customers know you're not around right now. `/tc away` toggles it, `/tc available` clears Busy and Away, or tick them in the options or the Crafter Desk. Busy and Away are never both on.
