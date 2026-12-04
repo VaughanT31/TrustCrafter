@@ -668,11 +668,12 @@ end
 -- delivered. Each later step counts for the ones before it too.
 local STEP = { greeted = 1, ordered = 2, delivered = 3 }
 
-function Watch:Today(now)
+function Watch:Today(now, days)
     now = now or Util.Now()
+    local span = (days or 1) * 86400
     local requests, greeted, ordered, delivered = 0, 0, 0, 0
     for _, r in ipairs(self:Requests()) do
-        if now - r.t < 86400 then
+        if now - r.t < span then
             requests = requests + 1
             local step = STEP[r.status] or 0
             if step >= 1 then greeted = greeted + 1 end
@@ -682,6 +683,37 @@ function Watch:Today(now)
     end
     return requests, greeted, ordered, delivered
 end
+
+-- What was asked for most over the last `days` days (requests are kept
+-- KEEP_DAYS): { { request = newest one, count, ordered }, ... }, most first.
+function Watch:MostAsked(days, limit, now)
+    now = now or Util.Now()
+    local span = (days or KEEP_DAYS) * 86400
+    local byKey, list = {}, {}
+    for _, r in ipairs(self:Requests()) do
+        if now - r.t < span and r.status ~= "dismissed" then
+            local key = r.itemID and ("i" .. r.itemID) or (r.how == "profession" and ("p" .. tostring(r.profession)))
+            if key then
+                local entry = byKey[key]
+                if not entry then
+                    entry = { request = r, count = 0, ordered = 0 }
+                    byKey[key] = entry
+                    list[#list + 1] = entry
+                end
+                entry.count = entry.count + 1
+                entry.request = r
+                if (STEP[r.status] or 0) >= 2 then entry.ordered = entry.ordered + 1 end
+            end
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.count ~= b.count then return a.count > b.count end
+        return (a.request.t or 0) > (b.request.t or 0)
+    end)
+    for i = #list, (limit or 5) + 1, -1 do list[i] = nil end
+    return list
+end
+Watch.KEEP_DAYS = KEEP_DAYS
 
 -- Chat -----------------------------------------------------------------------
 

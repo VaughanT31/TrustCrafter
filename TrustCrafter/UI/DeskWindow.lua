@@ -163,11 +163,20 @@ local function CreateRow(parent, index)
     return row
 end
 
+local ShowWeek   -- below ItemShort
+
 local function BuildRequests(page)
     page.summary = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     page.summary:SetPoint("TOPLEFT", 0, 0)
     page.summary:SetPoint("RIGHT", 0, 0)
     page.summary:SetJustifyH("LEFT")
+    -- Hover the numbers for the whole week and what's asked for most.
+    local hover = CreateFrame("Frame", nil, page)
+    hover:SetPoint("TOPLEFT", page.summary, "TOPLEFT")
+    hover:SetPoint("BOTTOMRIGHT", page.summary, "BOTTOMRIGHT")
+    hover:EnableMouse(true)
+    hover:SetScript("OnEnter", function(self) ShowWeek(self) end)
+    hover:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     local titles = { time = L.DESK_COL_TIME, who = L.DESK_COL_WHO, what = L.DESK_COL_WHAT, crafter = L.DESK_COL_CRAFTER, status = L.DESK_COL_STATUS }
     page.heads = {}
@@ -212,6 +221,32 @@ local function ItemShort(request)
     end
     if request.how == "profession" then return L.DESK_A_PROFESSION:format(request.profession or "?") end
     return L.DESK_SOMETHING
+end
+
+-- The last KEEP_DAYS days in a tooltip: the same four numbers, how many
+-- requests became orders, and the items asked for most.
+ShowWeek = function(owner)
+    local days = ns.Watch.KEEP_DAYS or 7
+    local requests, greeted, ordered, delivered = ns.Watch:Today(nil, days)
+    GameTooltip:SetOwner(owner, "ANCHOR_BOTTOMLEFT")
+    GameTooltip:SetText(L.DESK_WEEK_TITLE:format(days))
+    GameTooltip:AddDoubleLine(L.DESK_WEEK_REQUESTS, requests, 0.8, 0.8, 0.8, 1, 1, 1)
+    GameTooltip:AddDoubleLine(L.DESK_WEEK_GREETED, greeted, 0.8, 0.8, 0.8, 1, 1, 1)
+    GameTooltip:AddDoubleLine(L.DESK_WEEK_ORDERED, ordered, 0.8, 0.8, 0.8, 1, 1, 1)
+    GameTooltip:AddDoubleLine(L.DESK_WEEK_DELIVERED, delivered, 0.8, 0.8, 0.8, 1, 1, 1)
+    if requests > 0 then
+        GameTooltip:AddDoubleLine(L.DESK_WEEK_RATE, math.floor(ordered / requests * 100 + 0.5) .. "%", 0.8, 0.8, 0.8, 1, 0.82, 0)
+    end
+    local top = ns.Watch:MostAsked(days, 5)
+    if #top > 0 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L.DESK_WEEK_TOP, 1, 0.82, 0)
+        for _, entry in ipairs(top) do
+            local right = entry.count .. (entry.ordered > 0 and (GREY .. " (" .. L.DESK_WEEK_TOOK:format(entry.ordered) .. ")|r") or "")
+            GameTooltip:AddDoubleLine(ItemShort(entry.request), right, 1, 1, 1, 1, 1, 1)
+        end
+    end
+    GameTooltip:Show()
 end
 
 local function RefreshRequests(page)

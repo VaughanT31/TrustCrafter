@@ -87,7 +87,7 @@ Orders you placed before installing TrustCrafter are added too, for as long as t
 | `/tc wipe` | Delete your history on this realm (asks first) |
 | `/tc realm` | Whether realm sharing is connected |
 | `/tc ignore Name-Realm` | Ignore a player's realm reviews (`/tc unignore` to undo) |
-| `/tc desk` | The Crafter Desk: requests from chat and its settings (or Shift-click the minimap button) |
+| `/tc desk` | The Crafter Desk: requests from chat and its settings (or Shift-click the minimap button). Hover the numbers at the top for your last 7 days |
 | `/tc busy` | Mark yourself busy (or not) for Find a Crafter and Crafter Desk replies |
 | `/tc away` | Mark yourself away (or not) for Find a Crafter |
 | `/tc available` | Clear busy and away |

@@ -29,6 +29,10 @@ Tick which characters to watch for. Click one for its **Items** (each recipe on 
 - Never automatic: one click per whisper, one greeting per request.
 - Not to the same person for the same thing within 10 minutes, and at most 5 a minute.
 
+### Your week
+
+The top of the Requests page counts today's requests, greetings, orders and deliveries. Hover it for the last 7 days: the same four numbers, how many requests became orders, and the five things asked for most, with how many of each you took.
+
 ### The desk button
 
 It lights up with a count when a request comes in. Left-click greets, middle-click whispers, right-click dismisses, Shift-click opens the desk. Key bindings are under Key Bindings > AddOns.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.4.0
+
+- **Your week at the Crafter Desk:** hover the numbers at the top of the Requests page for the last 7 days: requests, greeted, ordered and delivered, how many requests became orders, and the five things asked for most, with how many of each you took.
+- **12.1.5 dropped:** patch 12.1.7 is live, so the addon no longer lists 12.1.5 as a supported version.
+
 ## 4.3.1
 
 - **Ready for 12.1.7:** marked as up to date for patch 12.1.7, so it loads without the out of date warning when the patch goes live.
