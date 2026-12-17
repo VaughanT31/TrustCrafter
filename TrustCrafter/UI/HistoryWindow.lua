@@ -201,11 +201,18 @@ local function CreateRow(parent, index)
         end
         if button == "RightButton" then
             local person = record and PersonOf(record)
-            if person and MenuUtil and MenuUtil.CreateContextMenu then
+            -- Order again (4.5): only for orders you placed.
+            local again = record and record.recipe and ns.Ledger:Get(record.id) == record and ns.OrderScreen
+            if (person or again) and MenuUtil and MenuUtil.CreateContextMenu then
                 MenuUtil.CreateContextMenu(self, function(_, root)
-                    root:CreateTitle(Util.ShortName(person))
-                    root:CreateButton(L.MENU_WHISPER, function() ChatFrame_SendTell(person) end)
-                    root:CreateButton(L.MENU_LOOKUP, function() SlashCmdList.TRUSTCRAFTER("lookup " .. person) end)
+                    if person then
+                        root:CreateTitle(Util.ShortName(person))
+                        root:CreateButton(L.MENU_WHISPER, function() ChatFrame_SendTell(person) end)
+                        root:CreateButton(L.MENU_LOOKUP, function() SlashCmdList.TRUSTCRAFTER("lookup " .. person) end)
+                    end
+                    if again then
+                        root:CreateButton(L.MENU_ORDER_AGAIN, function() ns.OrderScreen:OrderAgain(record) end)
+                    end
                 end)
             end
             return

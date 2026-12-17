@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.5.0
+
+- **Order again:** right-click one of your orders in the history window and pick **Order again**. At the crafting orders window, the order form opens for the same recipe (or Trust Crafter searches for it) and fills in the same crafter's name. Not at the window yet? Open it within 10 minutes and it opens for you.
+- **What you tipped before:** the crafting order form now shows what you tipped last time for that recipe, and who to, your average tip for it across your orders, and what you were tipped on average when you crafted it for others. It's all from your own history on this realm, so it gets better the more you order.
+
 ## 4.4.0
 
 - **Your week at the Crafter Desk:** hover the numbers at the top of the Requests page for the last 7 days: requests, greeted, ordered and delivered, how many requests became orders, and the five things asked for most, with how many of each you took.

@@ -18,6 +18,8 @@ Crafting orders are full of crafters you know nothing about. TrustCrafter keeps 
 - when it was placed, when it was filled and how long that took
 - the tip you paid and whether it was a public, guild or personal order
 
+**Order again and tips (4.5).** Right-click one of your orders in the history window and pick **Order again**: at the crafting orders window, the form opens for the same recipe with the same crafter filled in. The order form also shows what you tipped last time for that recipe, your average tip for it and what you were tipped crafting it yourself, all from your own history.
+
 **Works out the outcome from the facts.** Each order is marked *Met*, *Exceeded* or *Below* by comparing the quality you asked for with the quality you got. Orders that were never filled are kept but never held against anyone.
 
 **Lets you add your own note and tags** (*Fast*, *Friendly*, *Own mats*, *Would again*, *Slow*). Your words sit next to the facts, never on top of them:

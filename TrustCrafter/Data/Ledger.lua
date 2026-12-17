@@ -126,6 +126,32 @@ function Ledger:Summary(crafter)
     return s
 end
 
+-- Tips for one recipe (4.5), from your own filled orders on this realm: what
+-- you paid (your orders) and what you were paid (orders you filled). Nil
+-- when there's neither.
+--   { paidLast = record, paidAvg, paidCount, gotAvg, gotCount }
+function Ledger:TipStats(spellID)
+    if not spellID then return nil end
+    local s = { paidCount = 0, gotCount = 0 }
+    local paid, got = 0, 0
+    for _, record in pairs(ns:RealmData().orders) do
+        if record.recipe == spellID and record.state == "FILLED" and record.tip then
+            paid, s.paidCount = paid + record.tip, s.paidCount + 1
+            local t = record.completedAt or record.placedAt or 0
+            if not s.paidLast or t > (s.paidLast.completedAt or s.paidLast.placedAt or 0) then s.paidLast = record end
+        end
+    end
+    for _, record in pairs(ns:RealmData().crafted or {}) do
+        if record.recipe == spellID and record.tip then
+            got, s.gotCount = got + record.tip, s.gotCount + 1
+        end
+    end
+    if s.paidCount == 0 and s.gotCount == 0 then return nil end
+    if s.paidCount > 0 then s.paidAvg = paid / s.paidCount end
+    if s.gotCount > 0 then s.gotAvg = got / s.gotCount end
+    return s
+end
+
 -- ---------------------------------------------------------------------
 -- Export: every order on this realm as CSV, oldest first, for a
 -- spreadsheet: the ones you placed and the ones you filled for others

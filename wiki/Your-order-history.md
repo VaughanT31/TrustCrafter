@@ -34,6 +34,20 @@ Add a note and tags (**Fast**, **Friendly**, **Own mats**, **Would again**, **Sl
 - The facts can't be edited, and there's no "failed" button.
 - Orders crafted by one of your own characters can't be rated, so nobody reviews their own work.
 
+### Order again
+
+Right-click one of your orders and pick **Order again**. At the crafting orders window, the order form opens for the same recipe (if the game won't open it directly, Trust Crafter searches for the item so you can pick it) and the same crafter's name is filled in. Pick **Personal** as the order type if it isn't already. Not at the window? Open it within 10 minutes and it opens for you.
+
+### What you tipped before
+
+When the order form shows a recipe you've ordered or crafted before, a line above the payment shows:
+
+- what you tipped last time, who to and when,
+- your average tip for it, once you've ordered it more than once,
+- what you were tipped on average when you crafted it for others.
+
+It's all from your own history on this realm, never from other players. Turn it off with the crafting orders window switch in the options.
+
 > Mail doesn't say exactly when it was sent, so a time worked out from mail shows with a "~".
 
 ---

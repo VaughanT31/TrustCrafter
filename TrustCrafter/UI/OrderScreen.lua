@@ -5,6 +5,10 @@
 --     UI/FinderWindow.lua) lists crafters on your realm who know the recipe.
 --   - My Orders: a badge on orders from crafters you have used before, and
 --     your history with them added to the row's tooltip.
+--   - Order again (4.5): from the history window, opens the order form for
+--     the same recipe and fills in the same crafter.
+--   - Tips (4.5): what you tipped last time for the recipe on the form, your
+--     average tip for it, and what you were tipped crafting it.
 -- That window is load-on-demand (Blizzard_ProfessionsCustomerOrders), so
 -- the hooks are added once it loads. Every frame is looked up defensively:
 -- if Blizzard renames something, that part is skipped, nothing breaks.
@@ -80,6 +84,114 @@ local function SummaryFor(name)
     if not name or name == "" or (issecretvalue and issecretvalue(name)) then return nil, nil end
     local crafter = ns.Ledger:FindCrafter(name)
     return crafter and ns.Ledger:Summary(crafter), crafter
+end
+
+-- Order again (4.5) -----------------------------------------------------
+
+local AGAIN_MINUTES = 10
+local pending -- { spellID, itemID, crafter, t }
+
+local OrderScreen = {}
+ns.OrderScreen = OrderScreen
+
+local function CustomerFrame()
+    local f = ProfessionsCustomerOrdersFrame
+    return f and f:IsShown() and f or nil
+end
+
+-- Opens the order form for the pending recipe: the same event Blizzard's
+-- recipe list sends, or failing that a search for the item's name.
+local function OpenPending()
+    local f = CustomerFrame()
+    if not (pending and f) then return end
+    if EventRegistry and EventRegistry.TriggerEvent then
+        pcall(EventRegistry.TriggerEvent, EventRegistry, "ProfessionsCustomerOrders.RecipeSelected",
+            pending.itemID, pending.spellID, nil, false)
+    end
+    C_Timer.After(0.4, function()
+        if not pending then return end
+        if f.Form and f.Form:IsShown() and FormRecipe(f.Form) == pending.spellID then return end
+        local bar = f.BrowseOrders and f.BrowseOrders.SearchBar
+        local box = bar and bar.SearchBox
+        local name = pending.itemID and C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(pending.itemID)
+        if box and name then
+            box:SetText(name)
+            if bar.SearchButton then bar.SearchButton:Click() end
+            Util.Print(ns.L.AGAIN_SEARCHED:format(name))
+        end
+    end)
+end
+
+function OrderScreen:OrderAgain(record)
+    if not (record and record.recipe) then return end
+    pending = {
+        spellID = record.recipe, itemID = record.itemID, t = time(),
+        crafter = record.crafter and not ns.Ledger:IsMine(record.crafter) and record.crafter or nil,
+    }
+    if CustomerFrame() then
+        OpenPending()
+    else
+        Util.Print(ns.L.AGAIN_OPEN_NPC:format(record.link or ns.L.MENU_ORDER_AGAIN))
+    end
+end
+
+local function Pending()
+    if pending and time() - pending.t > AGAIN_MINUTES * 60 then pending = nil end
+    return pending
+end
+
+-- Tips line (4.5) ---------------------------------------------------------
+
+local function TipText(spellID)
+    local s = spellID and ns.Ledger:TipStats(spellID)
+    if not s then return "" end
+    local parts = {}
+    local last = s.paidLast
+    if last then
+        parts[#parts + 1] = ns.L.TIPS_PAID_LAST:format(Util.FormatMoney(last.tip),
+            last.crafter and Util.ShortName(last.crafter) or "?", Util.FormatDate(last.completedAt or last.placedAt))
+    end
+    if s.paidCount > 1 then parts[#parts + 1] = ns.L.TIPS_PAID_AVG:format(Util.FormatMoney(s.paidAvg), s.paidCount) end
+    if s.gotCount > 0 then parts[#parts + 1] = ns.L.TIPS_GOT_AVG:format(Util.FormatMoney(s.gotAvg), s.gotCount) end
+    if #parts == 0 then return "" end
+    return "|cff66ccffTrustCrafter:|r " .. table.concat(parts, " ")
+end
+
+-- A line on the form, kept up to date while it's open (the recipe can
+-- change without an event we can hook), and the Order again crafter.
+local function HookForm(form)
+    if not form or not form.CreateFontString then return end
+    local holder = form.PaymentContainer or form
+    local text = form:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    if holder ~= form then
+        text:SetPoint("BOTTOMLEFT", holder, "TOPLEFT", 4, 4)
+    else
+        text:SetPoint("BOTTOMLEFT", form, "BOTTOMLEFT", 24, 64)
+    end
+    text:SetWidth(520)
+    text:SetJustifyH("LEFT")
+    local shownFor, elapsed = nil, 0
+    local ticker = CreateFrame("Frame", nil, form)
+    ticker:SetScript("OnUpdate", function(_, dt)
+        elapsed = elapsed + dt
+        if elapsed < 0.5 then return end
+        elapsed = 0
+        local recipe = FormRecipe(form)
+        if recipe ~= shownFor then
+            shownFor = recipe
+            text:SetText(ns.db and ns.db.settings.orderScreen and TipText(recipe) or "")
+        end
+        local p = Pending()
+        local box = form.OrderRecipientTarget
+        if p and p.crafter and recipe == p.spellID and box and box:IsVisible() and box:GetText() == "" then
+            box:SetText(Util.ShortName(p.crafter))
+            box:SetCursorPosition(0)
+            Util.Print(ns.L.AGAIN_FILLED:format(Util.ShortName(p.crafter)))
+            pending = nil
+        elseif p and not p.crafter and recipe == p.spellID then
+            pending = nil
+        end
+    end)
 end
 
 -- Personal order recipient box ----------------------------------------
@@ -213,6 +325,10 @@ local function Hook()
     hooked = true
     pcall(HookRecipient, ProfessionsCustomerOrdersFrame.Form)
     pcall(HookMyOrders, ProfessionsCustomerOrdersFrame.MyOrdersPage)
+    pcall(HookForm, ProfessionsCustomerOrdersFrame.Form)
+    ProfessionsCustomerOrdersFrame:HookScript("OnShow", function()
+        if Pending() then C_Timer.After(0.5, OpenPending) end
+    end)
 end
 
 ns.Events:On("ADDON_LOADED", function(_, name)
